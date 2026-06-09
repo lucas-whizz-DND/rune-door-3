@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>The Third Rune Door</title>
+
+<style>
+
+body{
+    position:relative;
+    background:#111;
+    color:white;
+    font-family:Arial,sans-serif;
+    text-align:center;
+    overflow:hidden;
+}
+
+h1{
+    margin-top:20px;
+}
+
+#door{
+    width:700px;
+    height:900px;
+
+    margin:auto;
+    margin-top:20px;
+
+    position:relative;
+
+    background-image:url("door3.jpg");
+    background-size:cover;
+    background-position:center;
+
+    border:4px solid #444;
+
+    transition:opacity 4s ease;
+}
+
+.rune{
+    width:70px;
+    height:70px;
+
+    border-radius:50%;
+
+    border:3px solid #888;
+
+    background:#222;
+
+    color:white;
+
+    font-size:40px;
+
+    position:absolute;
+
+    cursor:pointer;
+
+    transition:0.3s;
+}
+
+.correct{
+    background:#00ff00;
+    box-shadow:0 0 10px lime, 0 0 20px lime, 0 0 30px lime;
+}
+
+.wrong{
+    background:#ff0000;
+    box-shadow:0 0 10px red, 0 0 20px red, 0 0 30px red;
+}
+
+#message{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:52px;
+    font-weight:bold;
+    color:#fff;
+    text-align:center;
+    text-shadow:0 0 10px #fff, 0 0 20px #fff, 0 0 40px #fff;
+    opacity:0;
+    transition:opacity 2s ease;
+    pointer-events:none;
+    width:80%;
+}
+
+#message.sealed{
+    color:#ff3b3b;
+    text-shadow:0 0 10px #ff3b3b, 0 0 20px #ff3b3b, 0 0 40px #ff3b3b;
+}
+
+#message.show{
+    opacity:1;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>The Third Rune Door</h1>
+
+<div id="door">
+
+    <!-- START RUNE -->
+    <button class="rune" id="r5" style="top:325px;left:400px;">ᚲ</button>
+
+    <!-- ORIGINAL RUNES -->
+    <button class="rune" id="r1" style="top:325px;left:225px;">ᚠ</button>
+    <button class="rune" id="r2" style="top:420px;left:315px;">ᚢ</button>
+    <button class="rune" id="r3" style="top:520px;left:225px;">ᚦ</button>
+    <button class="rune" id="r4" style="top:420px;left:400px;">ᚱ</button>
+
+    <!-- NEW RUNES -->
+    <button class="rune" id="r7" style="top:520px;left:400px;">ᛃ</button>
+    <button class="rune" id="r8" style="top:520px;left:315px;">ᛇ</button>
+    <button class="rune" id="r9" style="top:325px;left:315px;">ᛈ</button>
+
+    <!-- END RUNE -->
+    <button class="rune" id="r6" style="top:420px;left:225px;">ᛉ</button>
+
+</div>
+
+<div id="message">
+    The mechanism inside the door begins to spin.
+</div>
+
+<script>
+
+// UPDATED SEQUENCE WITH 3 NEW RUNES
+const solution = [
+    "r7",
+    "r5",
+    "r3",
+    "r1",
+    "r4",
+    "r2",
+    "r6",
+    "r8",
+    "r9"
+];
+
+let progress = 0;
+let failures = 0;
+let locked = false;
+
+const door = document.getElementById("door");
+const message = document.getElementById("message");
+
+document.querySelectorAll(".rune").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        if(locked) return;
+
+        const expected = solution[progress];
+
+        if(button.id === expected){
+
+            button.classList.add("correct");
+            progress++;
+
+            if(progress === solution.length){
+                openDoor();
+            }
+
+        } else {
+            flashRed();
+        }
+
+    });
+
+});
+
+function flashRed(){
+
+    if(locked) return;
+
+    failures++;
+    progress = 0;
+
+    const runes = document.querySelectorAll(".rune");
+
+    runes.forEach(r => r.classList.add("wrong"));
+
+    setTimeout(() => {
+        runes.forEach(r => {
+            r.classList.remove("wrong");
+            r.classList.remove("correct");
+        });
+    }, 1000);
+
+    if(failures >= 5){
+        lockDoor();
+    }
+}
+
+function lockDoor(){
+
+    locked = true;
+
+    document.querySelectorAll(".rune").forEach(r => {
+        r.disabled = true;
+    });
+
+    setTimeout(() => {
+        door.style.opacity = "0";
+    }, 500);
+
+    setTimeout(() => {
+        message.textContent = "A hiss of air is released. The way is locked.";
+        message.classList.add("show","sealed");
+    }, 1500);
+}
+
+function openDoor(){
+
+    document.querySelectorAll(".rune").forEach(r => {
+        r.disabled = true;
+    });
+
+    setTimeout(() => {
+        door.style.opacity = "0";
+    }, 500);
+
+    setTimeout(() => {
+        message.textContent = "The door shifts and slides into the ground";
+        message.classList.add("show");
+    }, 1500);
+}
+
+</script>
+
+</body>
+</html>
